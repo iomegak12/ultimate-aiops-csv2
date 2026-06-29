@@ -1,0 +1,34 @@
+# Capstone — Black Friday Doorbuster :: Python dependencies
+# This is a uv project — install with `uv add <pkg>` (NOT pip install). Listed here for reference.
+# The project .venv ships without pip; a later `uv sync` would wipe ad-hoc pip installs.
+
+# --- foundation (Phase 0) ---
+python-dotenv
+azure-identity
+azure-monitor-query
+azure-monitor-opentelemetry-exporter
+fastmcp
+
+# --- agents / notebooks (Phase 0 onward) ---
+agent-framework-core
+agent-framework-openai
+ipywidgets
+ipykernel
+# NOTE: do NOT install the `agent-framework` meta-package — its [all] extras pull in
+# agent-framework-azure-ai-search with an unsatisfiable azure-search-documents pin.
+
+# --- UI shell (Phase 0) ---
+fastapi
+uvicorn
+jinja2
+sse-starlette
+
+# --- Local ML (phase-2 log-anomaly, phase-3 outlier only) — trained & scored locally, no Azure ML ---
+scikit-learn
+numpy
+pandas
+mlflow
+joblib
+
+# --- config (phase-5 impact, phase-6 governance) ---
+pyyaml

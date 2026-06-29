@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 2 — Log Anomaly</title><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">AIOps Capstone <small>Black Friday Doorbuster · Contoso Retail</small></div>
+    <div class="spacer"></div>
+    <div class="incident-chip">● INCIDENT — checkout-api SLO breach</div>
+    <div class="clock">T-0 · 00:00</div>
+    <div class="checkpoint">Checkpoint #3 · Lab 07 Log Anomaly</div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="side-h">Incident phases</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">0</span> Foundation</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">1</span> Topology</div>
+    <div class="nav-item current"><span class="dot"></span><span class="nav-num">2</span> Log Anomaly</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">3</span> Outlier</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">4</span> Faulty Deploy</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">5</span> Impact</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">6</span> Self-Heal + Guardrails</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">7</span> Assistant</div>
+    <div class="side-foot">App Insights · gpt-5.1 · ml-mcp (local)<br>6 MCP servers · OTel on</div>
+  </aside>
+
+  <main class="main">
+    <div class="incident-card">
+      <div><h2>Log clusters — a novel pattern surfaced</h2>
+      <div class="sub">Parser → Detector → Explainer · scored against the <b>local</b> model via <span class="mono">ml-mcp.score(model="log")</span></div></div>
+      <div class="metrics">
+        <div class="metric"><div class="v novel" style="color:var(--novel)">1</div><div class="l">novel cluster</div></div>
+        <div class="metric"><div class="v bad">6.2×</div><div class="l">vs baseline</div></div>
+        <div class="metric"><div class="v">12</div><div class="l">known clusters</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Clusters by rate vs healthy baseline</h3>
+      <div class="bar"><div class="lab"><span class="badge novel">NOVEL</span> promo.discount.timeout</div><div class="track"><div class="fill novel" style="width:92%"></div></div><div class="val">6.2×</div></div>
+      <div class="bar"><div class="lab">http.500 checkout-api</div><div class="track"><div class="fill bad" style="width:48%"></div></div><div class="val">2.1×</div></div>
+      <div class="bar"><div class="lab">db.timeout payments</div><div class="track"><div class="fill" style="width:15%"></div></div><div class="val">1.0×</div></div>
+      <div class="bar"><div class="lab">cache.miss inventory</div><div class="track"><div class="fill" style="width:12%"></div></div><div class="val">0.9×</div></div>
+      <div class="note">The novel cluster is <b>absent from the healthy corpus</b> (distance &gt; novelty threshold) — no regex was written for it.</div>
+    </div>
+
+    <div class="row">
+      <div class="col card">
+        <h3>Explainer</h3>
+        <p class="small">A new error signature, concentrated on calls to <b>promo-service</b>, absent from the
+        healthy baseline. Surging ~6× since 00:00.</p>
+        <div class="pillrow"><span class="pill mono">op 7f2a…e1</span><span class="pill mono">op 9c04…b7</span><span class="pill mono">op a13d…22</span></div>
+      </div>
+      <div class="col card">
+        <h3>Hand-off</h3>
+        <div class="kv"><span>incident_state["topology"]</span><b>checkout-api→promo ✓</b></div>
+        <div class="kv"><span>incident_state["log_anomaly"]</span><b>pending label…</b></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <div><h4>Live reasoning · tool-call trace</h4>
+      <div class="trace">
+<span class="ag">Parser</span> → <span class="tool">telemetry.get_logs(promo-service)</span> → <span class="ok">37 templates</span>
+<span class="ag">Detector</span> → <span class="tool">ml.score(model="log")</span> → <span class="ok">1 novel: promo.discount.timeout</span>
+<span class="ag">Explainer</span> → <span class="tool">telemetry.get_logs(examples)</span> → <span class="ok">3 traces · ~6× baseline</span>
+<span class="mut">surfacing novel cluster to HITL…</span>
+      </div>
+    </div>
+    <div class="hitl">
+      <div class="ttl">⚑ HITL · selective</div>
+      <div class="small">Label the novel cluster (also teaches the model):</div>
+      <div class="small mono" style="margin:6px 0">promo.discount.timeout</div>
+      <div class="btns"><button class="btn btn-primary">Real problem</button><button class="btn btn-ghost">Benign</button></div>
+      <div class="note">Confirmed patterns are remembered; benign ones auto-suppress next run.</div>
+    </div>
+    <div class="assistant"><h4>Ask the assistant</h4>
+      <div class="q"><input placeholder="(arrives in Phase 7)" disabled><button class="btn" disabled>Ask</button></div>
+      <div class="stub">Assistant arrives in Phase 7.</div></div>
+    <div class="audit">audit · 21:00 topology edge confirmed (v2) by on-call</div>
+  </aside>
+</div></body></html>

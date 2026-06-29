@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 3 — Outlier</title><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">AIOps Capstone <small>Black Friday Doorbuster · Contoso Retail</small></div>
+    <div class="spacer"></div>
+    <div class="incident-chip">● INCIDENT — checkout-api SLO breach</div>
+    <div class="clock">T+8m · 00:08</div>
+    <div class="checkpoint">Checkpoint #4 · Lab 14 Outlier</div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="side-h">Incident phases</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">0</span> Foundation</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">1</span> Topology</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">2</span> Log Anomaly</div>
+    <div class="nav-item current"><span class="dot"></span><span class="nav-num">3</span> Outlier</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">4</span> Faulty Deploy</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">5</span> Impact</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">6</span> Self-Heal + Guardrails</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">7</span> Assistant</div>
+    <div class="side-foot">App Insights · gpt-5.1 · ml-mcp (local)<br>6 MCP servers · OTel on</div>
+  </aside>
+
+  <main class="main">
+    <div class="incident-card">
+      <div><h2>promo-service replicas — peer check</h2>
+      <div class="sub">Outlier-finder → Verifier · <b>local PCA</b> via <span class="mono">ml-mcp.score(model="peer")</span></div></div>
+      <div class="metrics">
+        <div class="metric"><div class="v">8</div><div class="l">instances</div></div>
+        <div class="metric"><div class="v warn" style="color:var(--warn)">0</div><div class="l">peer outliers</div></div>
+        <div class="metric"><div class="v bad">8 / 8</div><div class="l">elevated</div></div>
+      </div>
+    </div>
+
+    <div class="banner warn">VERDICT: <b>GROUP-WIDE SHIFT</b> — every replica is degrading together → this is a
+    <b>service regression, not a peer outlier</b>. No node action taken. → Who changed promo-service?</div>
+
+    <div class="card">
+      <h3>Per-instance reconstruction error <span class="muted small">(threshold 0.80)</span></h3>
+      <div class="bar"><div class="lab mono">promo-service-1</div><div class="track"><div class="fill warn" style="width:64%"></div></div><div class="val">0.64</div></div>
+      <div class="bar"><div class="lab mono">promo-service-2</div><div class="track"><div class="fill warn" style="width:60%"></div></div><div class="val">0.60</div></div>
+      <div class="bar"><div class="lab mono">promo-service-3</div><div class="track"><div class="fill warn" style="width:66%"></div></div><div class="val">0.66</div></div>
+      <div class="bar"><div class="lab mono">promo-service-4</div><div class="track"><div class="fill warn" style="width:58%"></div></div><div class="val">0.58</div></div>
+      <div class="bar"><div class="lab mono">promo-service-5…8</div><div class="track"><div class="fill warn" style="width:61%"></div></div><div class="val">~0.61</div></div>
+      <div class="note">All instances sit close to each other and <b>under</b> the outlier threshold — a peer-group shift,
+      not one bad node. (PCA flags distance from the peer subspace; moving together stays low.)</div>
+    </div>
+
+    <div class="card"><h3>Hand-off</h3>
+      <div class="kv"><span>incident_state["outlier"]</span><b>{ group_wide: true } → Phase 4</b></div>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <div><h4>Live reasoning · tool-call trace</h4>
+      <div class="trace">
+<span class="ag">Outlier-finder</span> → <span class="tool">telemetry.get_instance_metrics(promo)</span> → <span class="ok">8 vectors</span>
+<span class="ag">Outlier-finder</span> → <span class="tool">ml.score(model="peer")</span> → <span class="ok">max recon 0.66 &lt; 0.80</span>
+<span class="ag">Verifier</span> → <span class="tool">check group-wide vs single</span> → <span class="ok">group_wide = true</span>
+<span class="mut">no peer outlier · no action · bridging to deploy attribution</span>
+      </div>
+    </div>
+    <div class="hitl">
+      <div class="ttl">HITL · none here</div>
+      <div class="small">Lab 14's gate is on a <i>drain/replace</i> action. Here the verdict is "group-wide" →
+      nothing to drain. The finding is handed forward.</div>
+      <div class="note">(The <span class="mono">hot_replica</span> variant would flip this to a true outlier + a Drain gate.)</div>
+    </div>
+    <div class="assistant"><h4>Ask the assistant</h4>
+      <div class="q"><input placeholder="(arrives in Phase 7)" disabled><button class="btn" disabled>Ask</button></div>
+      <div class="stub">Assistant arrives in Phase 7.</div></div>
+    <div class="audit">audit · log cluster labeled "real" by on-call</div>
+  </aside>
+</div></body></html>

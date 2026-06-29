@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 7 — Assistant</title><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">AIOps Capstone <small>Black Friday Doorbuster · Contoso Retail</small></div>
+    <div class="spacer"></div>
+    <div class="incident-chip" style="background:#1f3a2c;color:#9be8b8;border-color:#2f6a47">✓ RESOLVED — SLO recovered</div>
+    <div class="clock">T+30m · 00:30</div>
+    <div class="checkpoint">Checkpoint #8 · Lab 06 Assistant</div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="side-h">Incident phases</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">0</span> Foundation</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">1</span> Topology</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">2</span> Log Anomaly</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">3</span> Outlier</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">4</span> Faulty Deploy</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">5</span> Impact</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">6</span> Self-Heal + Guardrails</div>
+    <div class="nav-item current"><span class="dot"></span><span class="nav-num">7</span> Assistant</div>
+    <div class="side-foot">App Insights · gpt-5.1 · ml-mcp (local)<br>6 MCP servers · OTel on</div>
+  </aside>
+
+  <main class="main">
+    <div class="incident-card" style="border-left-color:var(--ok)">
+      <div><h2>Learn &amp; close out — the assistant</h2>
+      <div class="sub">Router → Querier → Explainer → Summarizer · plain-English over the whole incident</div></div>
+      <div class="metrics">
+        <div class="metric"><div class="v ok">742ms</div><div class="l">p95 (recovered)</div></div>
+        <div class="metric"><div class="v ok">0.6%</div><div class="l">err (recovered)</div></div>
+        <div class="metric"><div class="v ok">~4 min</div><div class="l">to recover</div></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col card">
+        <h3>Ask the assistant <span class="badge ok">live</span></h3>
+        <div class="chat-log">
+          <div class="bubble user">show checkout 5xx by version since 21:00</div>
+          <div class="bubble">Here's what I ran:
+            <div class="kql">requests
+| where cloud_RoleName=="checkout-api" and timestamp&gt;ago(4h)
+| summarize errs=countif(success==false) by appVersion, bin(timestamp,5m)
+| take 1000</div>
+            5xx jump aligns to the <b>21:00</b> flag activation; flat before. <span class="note">(validated, read-only)</span>
+          </div>
+          <div class="bubble user">how many customers were affected?</div>
+          <div class="bubble">~<b>9,400</b> shoppers · ~18% of checkouts in the faulty window (≈$760K/hr at risk).</div>
+        </div>
+        <div class="q" style="display:flex;gap:6px;margin-top:8px"><input style="flex:1;border:1px solid var(--line);border-radius:7px;padding:8px" placeholder="ask anything about this incident…"><button class="btn btn-primary">Ask</button></div>
+      </div>
+
+      <div class="col card">
+        <h3>Postmortem draft <span class="badge warn">pre-publish</span></h3>
+        <div class="small">
+          <b>Timeline</b> — 21:00 flag-on (9f3a1c) → 00:00 storm → 00:18 rollback (approved) → recovery.<br>
+          <b>Root cause</b> — Flash-Deals activation; promo-service saturated under sale load.<br>
+          <b>Impact</b> — ~18% checkouts, ~$760K/hr, ~9,400 shoppers.<br>
+          <b>Action</b> — rollback of activation; approved by on-call (token).<br>
+          <b>Follow-ups</b> — connection-pool sizing; <b>change-freeze guardrail on flag flips</b>;
+          model-drift check (Lab 13).
+        </div>
+        <div class="btns"><button class="btn btn-primary">Approve &amp; publish ▸</button><button class="btn btn-ghost">Keep as draft</button></div>
+        <div class="note">Publish routes to <span class="mono">notify.create_ticket / draft_teams</span> on approval.</div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <div><h4>Live reasoning · tool-call trace</h4>
+      <div class="trace">
+<span class="ag">Router</span> → <span class="tool">classify(question)</span> → <span class="ok">→ Querier</span>
+<span class="ag">Querier</span> → <span class="tool">validate_kql()</span> → <span class="ok">ok · take≤1000 · read-only</span>
+<span class="ag">Querier</span> → <span class="tool">telemetry.query_kql()</span> → <span class="ok">rows</span>
+<span class="ag">Summarizer</span> → <span class="tool">incident_state.get_findings()</span> → <span class="ok">postmortem draft</span>
+<span class="mut">guardrail demo: "drop table requests" → <span class="ok">REFUSED</span></span>
+      </div>
+    </div>
+    <div class="hitl">
+      <div class="ttl">⚑ HITL · pre-publish</div>
+      <div class="small">Review the postmortem before it's published. KQL is validated &amp; read-only throughout —
+      the narrator is not a back door.</div>
+    </div>
+    <div class="assistant">
+      <h4>Capstone complete</h4>
+      <div class="small">All 8 checkpoints green · one incident · one mandatory human action.
+      <span class="mono">incident_state</span> holds the full chain (09→…→06).</div>
+    </div>
+    <div class="audit">audit · rollback approved (token a3f9…) · SLO recovered ✓</div>
+  </aside>
+</div></body></html>

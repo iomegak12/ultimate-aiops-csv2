@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 5 — Impact</title><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">AIOps Capstone <small>Black Friday Doorbuster · Contoso Retail</small></div>
+    <div class="spacer"></div>
+    <div class="incident-chip">● INCIDENT — checkout-api SLO breach</div>
+    <div class="clock">T+15m · 00:15</div>
+    <div class="checkpoint">Checkpoint #6 · Lab 10 Impact</div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="side-h">Incident phases</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">0</span> Foundation</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">1</span> Topology</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">2</span> Log Anomaly</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">3</span> Outlier</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">4</span> Faulty Deploy</div>
+    <div class="nav-item current"><span class="dot"></span><span class="nav-num">5</span> Impact</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">6</span> Self-Heal + Guardrails</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">7</span> Assistant</div>
+    <div class="side-foot">App Insights · gpt-5.1 · ml-mcp (local)<br>6 MCP servers · OTel on</div>
+  </aside>
+
+  <main class="main">
+    <div class="incident-card">
+      <div><h2>Business impact — fix-first ranking</h2>
+      <div class="sub">Impact-scorer (per incident) → Prioritizer · severity is technical, priority is business</div></div>
+      <div class="metrics">
+        <div class="metric"><div class="v bad">$760K/hr</div><div class="l">at risk</div></div>
+        <div class="metric"><div class="v">~9,400</div><div class="l">shoppers</div></div>
+        <div class="metric"><div class="v">18%</div><div class="l">checkouts failing</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Active incidents ranked by revenue-at-risk</h3>
+      <div class="bar"><div class="lab"><span class="badge danger">#1 FIX-FIRST</span> checkout</div><div class="track"><div class="fill bad" style="width:95%"></div></div><div class="val">$760K/hr</div></div>
+      <div class="bar"><div class="lab"><span class="badge lock">#2</span> inventory images</div><div class="track"><div class="fill" style="width:5%"></div></div><div class="val">~$3K/hr</div></div>
+      <div class="note">Two problems fired at once. The cosmetic inventory glitch is non-revenue-bearing → ranked far below
+      checkout, even though both are "errors".</div>
+    </div>
+
+    <div class="row">
+      <div class="col card">
+        <h3>checkout journey</h3>
+        <div class="kv"><span>Revenue-bearing</span><b>yes</b></div>
+        <div class="kv"><span>Affected txns</span><b>18% · ~9,400 users</b></div>
+        <div class="kv"><span>Value/txn × weight</span><b>$120 × 1.0</b></div>
+        <div class="kv"><span>Revenue at risk</span><b>~$760K/hr</b></div>
+      </div>
+      <div class="col card">
+        <h3>business_value_map.yaml <span class="badge lock">editable</span></h3>
+        <div class="kv"><span>checkout weight</span><b class="mono">1.0 ▒▒▒▒▒▒▒▒▒░</b></div>
+        <div class="kv"><span>browse_inventory weight</span><b class="mono">0.2 ▒▒░░░░░░░░</b></div>
+        <div class="note">Priority is configured judgment — change the weights and the ranking re-orders.</div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <div><h4>Live reasoning · tool-call trace</h4>
+      <div class="trace">
+<span class="ag">Impact-scorer</span> → <span class="tool">topology.get_topology()</span> → <span class="ok">checkout journey</span>
+<span class="ag">Impact-scorer</span> → <span class="tool">telemetry.query_kql(volume,users)</span> → <span class="ok">18% · 9,400</span>
+<span class="ag">Impact-scorer</span> → <span class="tool">value_map × rate</span> → <span class="ok">$760K/hr</span>
+<span class="ag">Prioritizer</span> → <span class="tool">rank()</span> → <span class="ok">checkout #1 · inventory #2</span>
+      </div>
+    </div>
+    <div class="hitl">
+      <div class="ttl">⚑ HITL · selective</div>
+      <div class="small">Adjust business weights, or accept the ranking?</div>
+      <div class="btns"><button class="btn btn-primary">Accept ranking</button><button class="btn btn-ghost">Override weights…</button></div>
+      <div class="note">Overrides are remembered for consistency. Writes <span class="mono">incident_state["impact"]</span>.</div>
+    </div>
+    <div class="assistant"><h4>Ask the assistant</h4>
+      <div class="q"><input placeholder="(arrives in Phase 7)" disabled><button class="btn" disabled>Ask</button></div>
+      <div class="stub">Assistant arrives in Phase 7.</div></div>
+    <div class="audit">audit · regression attributed to 9f3a1c (rollback recommended)</div>
+  </aside>
+</div></body></html>

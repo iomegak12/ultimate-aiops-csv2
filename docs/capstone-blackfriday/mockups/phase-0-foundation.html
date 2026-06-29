@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 0 — Foundation</title><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">AIOps Capstone <small>Black Friday Doorbuster · Contoso Retail</small></div>
+    <div class="spacer"></div>
+    <div class="incident-chip">● INCIDENT — checkout-api SLO breach</div>
+    <div class="clock">00:04 · T-0</div>
+    <div class="checkpoint">Checkpoint #1 · Foundation</div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="side-h">Incident phases</div>
+    <div class="nav-item current"><span class="dot"></span><span class="nav-num">0</span> Foundation</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">1</span> Topology</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">2</span> Log Anomaly</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">3</span> Outlier</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">4</span> Faulty Deploy</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">5</span> Impact</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">6</span> Self-Heal + Guardrails</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">7</span> Assistant</div>
+    <div class="side-foot">App Insights · gpt-5.1 · ml-mcp (local)<br>6 MCP servers · OTel on</div>
+  </aside>
+
+  <main class="main">
+    <div class="incident-card">
+      <div>
+        <h2>Black Friday Doorbuster — checkout degraded</h2>
+        <div class="sub">Triggering signal: <b>checkout-api</b> SLO breach · raised from <span class="mono">telemetry-mcp.get_service_health</span></div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="v bad">1.31s</div><div class="l">p95 (SLO 800ms)</div></div>
+        <div class="metric"><div class="v bad">4.6%</div><div class="l">err (SLO 1%)</div></div>
+        <div class="metric"><div class="v">5,000</div><div class="l">rps</div></div>
+        <div class="metric"><button class="btn btn-primary">Investigate ▸</button></div>
+      </div>
+    </div>
+
+    <div class="section-title">Foundation status</div>
+    <div class="row">
+      <div class="col card">
+        <h3>MCP servers <span class="badge ok">6 online</span></h3>
+        <div class="kv"><span>telemetry-mcp</span><b>:8101 ✓</b></div>
+        <div class="kv"><span>topology-mcp 🔒</span><b>:8102 ✓</b></div>
+        <div class="kv"><span>deployments-mcp 🔒</span><b>:8103 ✓</b></div>
+        <div class="kv"><span>ml-mcp (local)</span><b>:8104 ✓</b></div>
+        <div class="kv"><span>remediation-mcp 🔒</span><b>:8105 ✓</b></div>
+        <div class="kv"><span>notify-mcp</span><b>:8106 ✓</b></div>
+      </div>
+      <div class="col card">
+        <h3>Incident substrate</h3>
+        <div class="kv"><span>Composite incident</span><b>promo_regression ✓</b></div>
+        <div class="kv"><span>Telemetry ingested</span><b>healthy + faulty windows ✓</b></div>
+        <div class="kv"><span>Canonical topology</span><b>.topology.json (declared) ✓</b></div>
+        <div class="kv"><span>Change log</span><b>.deploys.json · 21:00 flag-on ✓</b></div>
+        <div class="kv"><span>incident_state</span><b>{ } empty — ready</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="banner info">No diagnosis yet. The foundation is the stage, not the play — click
+      <b>Investigate</b> to begin <b>Phase 1 · Topology</b>. Each later phase will add its own view in the
+      left nav and write its finding to <span class="mono">incident_state</span> for the next.</div>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <div>
+      <h4>Live reasoning · tool-call trace</h4>
+      <div class="trace">
+<span class="mut"># foundation heartbeat — no agents running yet</span>
+<span class="ag">telemetry-mcp</span> → <span class="tool">get_service_health(checkout-api)</span> → <span class="ok">p95 1310ms · err 4.6% (BREACH)</span>
+<span class="ag">topology-mcp</span> → <span class="tool">get_topology()</span> → <span class="ok">4 services (declared)</span>
+<span class="ag">ml-mcp</span> → <span class="tool">list_models()</span> → <span class="ok">log ✓ · peer ✓ (local)</span>
+<span class="mut">awaiting operator: Investigate ▸</span>
+      </div>
+    </div>
+    <div class="hitl">
+      <div class="ttl">Human-in-the-loop</div>
+      <div class="small muted">No gate at the foundation. The incident card is raised; the operator
+      chooses to investigate.</div>
+    </div>
+    <div class="assistant">
+      <h4>Ask the assistant</h4>
+      <div class="q"><input placeholder="e.g. show checkout 5xx since 21:00" disabled><button class="btn" disabled>Ask</button></div>
+      <div class="stub">Assistant arrives in Phase 7.</div>
+    </div>
+    <div class="audit">audit · (no decisions yet)</div>
+  </aside>
+</div></body></html>

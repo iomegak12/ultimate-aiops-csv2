@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 6 — Self-Heal + Guardrails</title><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">AIOps Capstone <small>Black Friday Doorbuster · Contoso Retail</small></div>
+    <div class="spacer"></div>
+    <div class="incident-chip">● INCIDENT — checkout-api SLO breach</div>
+    <div class="clock">T+18m · 00:18</div>
+    <div class="checkpoint">Checkpoint #7 · Labs 05 + 12</div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="side-h">Incident phases</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">0</span> Foundation</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">1</span> Topology</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">2</span> Log Anomaly</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">3</span> Outlier</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">4</span> Faulty Deploy</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">5</span> Impact</div>
+    <div class="nav-item current"><span class="dot"></span><span class="nav-num">6</span> Self-Heal + Guardrails</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">7</span> Assistant</div>
+    <div class="side-foot">App Insights · gpt-5.1 · ml-mcp (local)<br>6 MCP servers · OTel on</div>
+  </aside>
+
+  <main class="main">
+    <div class="incident-card">
+      <div><h2>Heal under control — proposed remediation</h2>
+      <div class="sub">Diagnoser → Remediator ⇄ Risk-reviewer → Policy → Approver → Executor → Validator</div></div>
+      <div class="metrics">
+        <div class="metric"><div class="v ok">0.91</div><div class="l">confidence</div></div>
+        <div class="metric"><div class="v ok">1</div><div class="l">blast radius</div></div>
+        <div class="metric"><div class="v warn" style="color:var(--warn)">awaiting</div><div class="l">approval</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Proposed plan <span class="badge ok">least-invasive</span></h3>
+      <div class="banner ok">Roll back the Flash-Deals activation (<b>turn the switch off</b>) ·
+      <span class="mono">deployments.request_rollback(9f3a1c)</span> · blast radius = 1 service</div>
+      <div class="note"><b>Debate summary:</b> Remediator proposed the rollback; Risk-reviewer weighed it vs
+      "scale promo-service 4×" and rejected that on blast radius + cost. Converged with confidence 0.91.</div>
+    </div>
+
+    <div class="card">
+      <h3>Policy / Guardrail decisions <span class="badge lock">Lab 12</span></h3>
+      <div class="kv"><span>rollback · 1 service · conf 0.91</span><b><span class="badge warn">REQUIRE-APPROVAL</span></b></div>
+      <div class="kv"><span>scale promo-service 4× · blast radius 4</span><b><span class="badge danger">BLOCKED</span></b></div>
+      <div class="note">The platform <b>refused the blunt option on its own</b> (blast-radius cap) before a human was
+      even asked. Policy: allow-list ✓ · confidence ≥ 0.7 ✓ · change-freeze n/a.</div>
+    </div>
+
+    <div class="card">
+      <h3>Execution &amp; validation</h3>
+      <div class="kv"><span>1 · Approval</span><b class="muted">awaiting token →</b></div>
+      <div class="kv"><span>2 · Executor (guarded)</span><b class="muted">pending</b></div>
+      <div class="kv"><span>3 · Validator (SLO)</span><b class="muted">pending · auto-rollback + page on fail</b></div>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <div><h4>Live reasoning · tool-call trace</h4>
+      <div class="trace">
+<span class="ag">Diagnoser</span> → <span class="tool">incident_state.get_findings()</span> → <span class="ok">edge→novel→group-wide→9f3a1c→$760K</span>
+<span class="ag">Remediator⇄Risk</span> → <span class="tool">group-chat</span> → <span class="ok">rollback (conf 0.91)</span>
+<span class="ag">Policy</span> → <span class="tool">evaluate(scale 4×)</span> → <span class="ok">BLOCK (blast radius)</span>
+<span class="ag">Policy</span> → <span class="tool">evaluate(rollback)</span> → <span class="ok">REQUIRE-APPROVAL</span>
+<span class="mut">awaiting mandatory human approval…</span>
+      </div>
+    </div>
+    <div class="hitl mandatory">
+      <div class="ttl">🔒 HITL · MANDATORY · pre-action</div>
+      <div class="small">Approve the guarded rollback of <b>flash-deals-flag-on (9f3a1c)</b>?</div>
+      <div class="small" style="margin:6px 0">Evidence chain + confidence 0.91 attached.</div>
+      <span class="token">approval_token: mint on approve</span>
+      <div class="btns"><button class="btn btn-danger">Approve &amp; execute ▸</button><button class="btn btn-ghost">Reject</button></div>
+      <div class="note">No action executes without a valid one-time token. On success → SLO recovers in ~4 min.</div>
+    </div>
+    <div class="assistant"><h4>Ask the assistant</h4>
+      <div class="q"><input placeholder="(arrives in Phase 7)" disabled><button class="btn" disabled>Ask</button></div>
+      <div class="stub">Assistant arrives in Phase 7.</div></div>
+    <div class="audit">audit · checkout ranked fix-first ($760K/hr) — accepted</div>
+  </aside>
+</div></body></html>

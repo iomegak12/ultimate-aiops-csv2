@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 4 — Faulty Deploy</title><link rel="stylesheet" href="styles.css"></head><body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">AIOps Capstone <small>Black Friday Doorbuster · Contoso Retail</small></div>
+    <div class="spacer"></div>
+    <div class="incident-chip">● INCIDENT — checkout-api SLO breach</div>
+    <div class="clock">T+12m · 00:12</div>
+    <div class="checkpoint">Checkpoint #5 · Lab 08 Faulty Deploy</div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="side-h">Incident phases</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">0</span> Foundation</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">1</span> Topology</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">2</span> Log Anomaly</div>
+    <div class="nav-item done"><span class="dot"></span><span class="nav-num">3</span> Outlier</div>
+    <div class="nav-item current"><span class="dot"></span><span class="nav-num">4</span> Faulty Deploy</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">5</span> Impact</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">6</span> Self-Heal + Guardrails</div>
+    <div class="nav-item locked"><span class="dot"></span><span class="nav-num">7</span> Assistant</div>
+    <div class="side-foot">App Insights · gpt-5.1 · ml-mcp (local)<br>6 MCP servers · OTel on</div>
+  </aside>
+
+  <main class="main">
+    <div class="incident-card">
+      <div><h2>What changed — attribution</h2>
+      <div class="sub">Comparator → Attributer → Decision · change-aware A/B split at the 21:00 activation</div></div>
+      <div class="metrics">
+        <div class="metric"><div class="v bad">+480ms</div><div class="l">Δ p95</div></div>
+        <div class="metric"><div class="v bad">+4.1%</div><div class="l">Δ err</div></div>
+        <div class="metric"><div class="v ok">0.93</div><div class="l">confidence</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>checkout-api — before vs after the 21:00 activation</h3>
+      <div class="timeline">
+        <div class="mark"></div><div class="mlab">21:00 · flash-deals-flag-on</div>
+        <div class="pre">pre · p95 ~250ms · err 0.4%</div>
+        <div class="post">post · p95 ~1.3s · err 4.6%</div>
+      </div>
+      <div class="note">Clear step at the activation — the binary shipped weeks ago, but the <b>activation</b> is the release that matters.</div>
+    </div>
+
+    <div class="row">
+      <div class="col card">
+        <h3>Attributed change</h3>
+        <div class="kv"><span>Change</span><b class="mono">flash-deals-flag-on</b></div>
+        <div class="kv"><span>Build</span><b class="mono">9f3a1c</b></div>
+        <div class="kv"><span>At</span><b>21:00 (T-3h)</b></div>
+        <div class="kv"><span>Type</span><b>flag_activation</b></div>
+        <div class="kv"><span>Introduced edge</span><b>checkout-api → promo-service</b></div>
+      </div>
+      <div class="col card">
+        <h3>Decision <span class="badge warn">recommendation</span></h3>
+        <div class="banner info">Recommend: <b>roll back the activation</b> (turn Flash-Deals off).</div>
+        <div class="note">The action is <b>gated in Phase 6</b> — the platform doesn't ask the human twice.
+        Finding handed to <span class="mono">incident_state["faulty_deploy"]</span>.</div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <div><h4>Live reasoning · tool-call trace</h4>
+      <div class="trace">
+<span class="ag">Comparator</span> → <span class="tool">deployments.deployment_diff(promo)</span> → <span class="ok">activation @21:00</span>
+<span class="ag">Comparator</span> → <span class="tool">telemetry.compare_windows(pre,post)</span> → <span class="ok">p95 +480ms · err +4.1%</span>
+<span class="ag">Attributer</span> → <span class="tool">deployments.recent_deployments</span> → <span class="ok">pin → 9f3a1c</span>
+<span class="ag">Decision</span> → <span class="tool">notify.draft_teams()</span> → <span class="ok">recommend rollback (gated)</span>
+      </div>
+    </div>
+    <div class="hitl">
+      <div class="ttl">HITL · deferred → Phase 6</div>
+      <div class="small">Lab 08's gate is on the <b>rollback action</b>. It merges with the self-healing
+      approval gate in Phase 6, so you approve once.</div>
+    </div>
+    <div class="assistant"><h4>Ask the assistant</h4>
+      <div class="q"><input placeholder="(arrives in Phase 7)" disabled><button class="btn" disabled>Ask</button></div>
+      <div class="stub">Assistant arrives in Phase 7.</div></div>
+    <div class="audit">audit · outlier verdict group_wide=true (no action)</div>
+  </aside>
+</div></body></html>
